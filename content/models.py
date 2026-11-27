@@ -97,10 +97,21 @@ class Entry(models.Model):
 
     def save(self, *args, **kwargs):
         if not self.slug:
-            self.slug = slugify(self.title, allow_unicode=False)
+            self.slug = self.build_slug()
         if self.is_published and self.published_at is None:
             self.published_at = timezone.now()
         super().save(*args, **kwargs)
+
+    def build_slug(self):
+        """Slug из заголовка, а если в нём нет латиницы — из первых 8 символов id
+
+        Пустой slug ломает get_absolute_url и роняет список, главную и sitemap с 500
+        Пример: «Django tips» -> "django-tips", «Привет, мир» -> "3f2a9c1e"
+        """
+        slug = slugify(self.title, allow_unicode=False)
+        if slug:
+            return slug
+        return str(self.id)[:8]
 
     @property
     def reading_time(self):

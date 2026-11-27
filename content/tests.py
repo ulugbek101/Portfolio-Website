@@ -180,3 +180,26 @@ class EntryListSearchTests(DefaultLanguageTestCase):
 
         self.assertContains(search_response, '<meta name="robots" content="noindex, follow"')
         self.assertNotContains(list_response, 'name="robots"')
+
+
+class EntrySlugTests(DefaultLanguageTestCase):
+    """Проверяет, что у записи всегда есть slug и ссылка на неё строится"""
+
+    def test_slug_is_readable_or_falls_back_to_id(self):
+        """«Django tips» -> "django-tips", «Привет, мир» -> первые 8 символов id, список открывается без 500"""
+        latin_post = create_entry(Post, "Django tips", days_ago=1)
+        cyrillic_post = create_entry(Post, "Привет, мир", days_ago=2)
+        expected_slugs = [
+            (latin_post, "django-tips"),
+            (cyrillic_post, str(cyrillic_post.id)[:8]),
+        ]
+        for post, expected_slug in expected_slugs:
+            with self.subTest(title=post.title):
+                self.assertEqual(post.slug, expected_slug)
+                self.assertEqual(post.get_absolute_url(), f"/posts/{expected_slug}/")
+
+        # Падение view приходит ответом 500, как у посетителя, а не исключением в тесте
+        self.client.raise_request_exception = False
+        response = self.client.get(reverse("content:post_list"))
+
+        self.assertEqual(response.status_code, 200)
