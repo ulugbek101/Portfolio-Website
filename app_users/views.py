@@ -4,6 +4,7 @@ from django.contrib.auth.decorators import login_required
 from django.contrib.auth.forms import SetPasswordForm
 from django.http import FileResponse, Http404
 from django.shortcuts import redirect, render
+from django.utils.http import url_has_allowed_host_and_scheme
 from django.utils.translation import gettext as _
 from django.views.decorators.http import require_POST
 
@@ -13,6 +14,22 @@ CV_PATH = "cv/CV ( Ulugbek Umaraliyev ).pdf"
 
 # Бэкенд для входа по паролю: бэкендов несколько (Google, GitHub, пароль), и login() без него падает
 PASSWORD_BACKEND = "django.contrib.auth.backends.ModelBackend"
+
+
+def safe_next_url(request, fallback="index"):
+    """Адрес из поля next, если он ведёт на этот же сайт, иначе запасной маршрут
+
+    Пример: next="/posts/" -> "/posts/", next="https://evil.example" или "//evil.example" -> "index"
+    """
+    next_url = request.POST.get("next", "")
+    is_local = url_has_allowed_host_and_scheme(
+        next_url,
+        allowed_hosts={request.get_host()},
+        require_https=request.is_secure(),
+    )
+    if next_url and is_local:
+        return next_url
+    return fallback
 
 
 def download_cv(request):
@@ -43,7 +60,7 @@ def login_view(request):
 
         if user:
             login(request, user)
-            return redirect(request.POST.get("next") or "index")
+            return redirect(safe_next_url(request))
         messages.error(request, _("Invalid username/email or password."))
         return render(request, "app_users/login.html", {"username": identifier})
 
@@ -66,7 +83,7 @@ def register_view(request):
             user = form.save()
             login(request, user, backend=PASSWORD_BACKEND)
             messages.success(request, _("Welcome! Your account has been created."))
-            return redirect(request.POST.get("next") or "index")
+            return redirect(safe_next_url(request))
     else:
         form = forms.RegistrationForm()
 
