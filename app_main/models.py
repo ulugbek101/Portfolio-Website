@@ -2,6 +2,7 @@ import uuid
 
 from django.db import models
 from django.utils import timezone
+from django.utils.translation import gettext
 from django.utils.translation import gettext_lazy as _
 from django.utils.translation import ngettext
 
@@ -74,13 +75,16 @@ class Job(models.Model):
 
     @property
     def duration(self):
-        """Human, translated span like “4 years 3 months”."""
+        """Стаж в календарных месяцах включительно, как в hh.ru, с переводом
+
+        Пример: март 2024 — декабрь 2024 -> «10 months», февраль 2025 — по сей день
+        (ноябрь 2026) -> «1 year 10 months», начало в будущем -> «Less than a month»
+        """
         start, end = self.start_date, self.effective_end
         if not start:
             return ""
-        months = (end.year - start.year) * 12 + (end.month - start.month)
-        if end.day < start.day:
-            months -= 1
+        # Оба крайних месяца считаются целиком: декабрь — декабрь -> 1 месяц
+        months = (end.year - start.year) * 12 + (end.month - start.month) + 1
         months = max(months, 0)
         years, months = divmod(months, 12)
         parts = []
@@ -89,7 +93,8 @@ class Job(models.Model):
         if months:
             parts.append(ngettext("%(n)d month", "%(n)d months", months) % {"n": months})
         if not parts:
-            parts.append(_("Less than a month"))
+            # Обычный gettext, а не ленивый _: join принимает только str
+            parts.append(gettext("Less than a month"))
         return " ".join(parts)
 
     def __str__(self):
