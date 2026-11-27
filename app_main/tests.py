@@ -151,6 +151,8 @@ class ResumeWorkHistoryTests(TestCase):
 
     def test_russian_page_shows_resume_position(self):
         """На /ru/work/ видны компания и должность из резюме"""
+        # LocaleMiddleware оставит ru включённым после запроса: сбрасываем, чтобы не задеть другие тесты
+        self.addCleanup(translation.deactivate)
         with translation.override("ru"):
             url = reverse("work_history")
         response = self.client.get(url)
