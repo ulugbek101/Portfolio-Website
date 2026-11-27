@@ -84,6 +84,16 @@ class Entry(models.Model):
     class Meta:
         abstract = True
         ordering = ("-published_at", "-created")
+        indexes = [
+            # Частичный индекс только по опубликованным: запрос списка
+            # WHERE is_published ORDER BY published_at DESC, created DESC LIMIT 5
+            # берёт первые записи прямо из индекса, без сортировки, и на SQLite, и на PostgreSQL
+            models.Index(
+                fields=["-published_at", "-created"],
+                condition=models.Q(is_published=True),
+                name="%(app_label)s_%(class)s_published_idx",
+            ),
+        ]
 
     def save(self, *args, **kwargs):
         if not self.slug:
