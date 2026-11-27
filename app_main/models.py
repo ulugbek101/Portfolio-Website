@@ -35,6 +35,7 @@ class Job(models.Model):
     """A position in the work-history timeline (newest first)."""
 
     company = models.CharField(_("company"), max_length=255)
+    position = models.CharField(_("position"), max_length=255, blank=True)
     logo = models.ImageField(
         _("logo"), upload_to="job-logos/", null=True, blank=True,
         help_text=_("Shown as a round avatar."),

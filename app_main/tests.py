@@ -68,3 +68,17 @@ class JobDurationTests(TestCase):
         with mock.patch("app_main.models.timezone.localdate", return_value=today):
             with translation.override("en"):
                 self.assertEqual(job.duration, "Less than a month")
+
+
+class JobPositionTests(TestCase):
+    """Проверяет, что должность выводится на странице истории работы"""
+
+    def test_work_history_page_shows_position(self):
+        """У работы должность «Backend-разработчик» -> она есть на странице /work/"""
+        job = Job(company="Acme", responsibilities="Код", start_date=date(2024, 1, 1))
+        job.position = "Backend-разработчик"
+        job.save()
+
+        response = self.client.get(reverse("work_history"))
+
+        self.assertContains(response, "Backend-разработчик")

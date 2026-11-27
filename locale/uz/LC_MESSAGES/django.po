@@ -98,6 +98,10 @@ msgid "company"
 msgstr "kompaniya"
 
 #: app_main/models.py:38
+msgid "position"
+msgstr "lavozim"
+
+#: app_main/models.py:38
 msgid "logo"
 msgstr "logotip"
 

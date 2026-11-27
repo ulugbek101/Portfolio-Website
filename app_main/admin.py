@@ -14,7 +14,7 @@ class ProjectAdmin(TabbedTranslationAdmin):
 
 @admin.register(Job)
 class JobAdmin(TabbedTranslationAdmin):
-    list_display = ("company", "start_date", "end_date", "is_current", "order")
+    list_display = ("company", "position", "start_date", "end_date", "is_current", "order")
     list_editable = ("is_current", "order")
     list_filter = ("is_current",)
-    search_fields = ("company", "responsibilities")
+    search_fields = ("company", "position", "responsibilities")

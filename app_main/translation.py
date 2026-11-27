@@ -10,4 +10,4 @@ class ProjectTranslationOptions(TranslationOptions):
 
 @register(Job)
 class JobTranslationOptions(TranslationOptions):
-    fields = ("company", "responsibilities")
+    fields = ("company", "position", "responsibilities")

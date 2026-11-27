@@ -38,6 +38,10 @@
           {% endif %}
         </div>
 
+        {% if job.position %}
+        <p class="mt-1 text-[15px] font-medium text-ink2">{{ job.position }}</p>
+        {% endif %}
+
         <div class="mt-1.5 flex flex-wrap items-center gap-x-2 gap-y-1 font-mono text-xs text-ink3">
           <span class="inline-flex items-center gap-1"><svg class="ic text-[13px]"><use href="#i-schedule"/></svg>{{ job.start_date|date:"M Y" }} — {% if job.is_current %}{% trans "Present" %}{% else %}{{ job.end_date|date:"M Y" }}{% endif %}</span>
           <span aria-hidden="true">·</span>

@@ -97,6 +97,10 @@ msgid "company"
 msgstr "компания"
 
 #: app_main/models.py:38
+msgid "position"
+msgstr "должность"
+
+#: app_main/models.py:38
 msgid "logo"
 msgstr "логотип"
 
