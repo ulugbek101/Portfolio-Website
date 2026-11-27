@@ -11,6 +11,9 @@ from . import forms
 
 CV_PATH = "cv/CV ( Ulugbek Umaraliyev ).pdf"
 
+# Бэкенд для входа по паролю: бэкендов несколько (Google, GitHub, пароль), и login() без него падает
+PASSWORD_BACKEND = "django.contrib.auth.backends.ModelBackend"
+
 
 def download_cv(request):
     try:
@@ -61,7 +64,7 @@ def register_view(request):
         form = forms.RegistrationForm(request.POST)
         if form.is_valid():
             user = form.save()
-            login(request, user)
+            login(request, user, backend=PASSWORD_BACKEND)
             messages.success(request, _("Welcome! Your account has been created."))
             return redirect(request.POST.get("next") or "index")
     else:
