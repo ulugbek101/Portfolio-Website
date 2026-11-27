@@ -9,6 +9,7 @@
 
 <title>{% block title %}{{ meta_title|default:_("Ulugbek Umaraliyev — Full-Stack Developer") }}{% endblock %}</title>
 <meta name="description" content="{{ meta_description|default:_('Full-Stack developer — posts, news, projects and reviews.') }}" />
+{% if meta_robots %}<meta name="robots" content="{{ meta_robots }}" />{% endif %}
 
 <link rel="canonical" href="{% canonical_url %}" />
 {% alternate_links as ALTS %}

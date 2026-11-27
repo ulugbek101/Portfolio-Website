@@ -1038,8 +1038,21 @@ msgid "Writing & posts"
 msgstr "Статьи и посты"
 
 #: content/templates/content/entry_list.html:17
-msgid "Search by title…"
-msgstr "Поиск по заголовку…"
+#: content/templates/content/entry_list.html:18
+msgid "Search…"
+msgstr "Поиск…"
+
+#: content/templates/content/entry_list.html:41
+msgid "Pagination"
+msgstr "Страницы"
+
+#: content/templates/content/entry_list.html:43
+msgid "Previous page"
+msgstr "Предыдущая страница"
+
+#: content/templates/content/entry_list.html:59
+msgid "Next page"
+msgstr "Следующая страница"
 
 #: content/templates/content/entry_list.html:24
 msgid "All"

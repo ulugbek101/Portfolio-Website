@@ -1,3 +1,4 @@
+from django.conf import settings
 from django.contrib import messages
 from django.contrib.auth.decorators import login_required
 from django.core.paginator import Paginator
@@ -11,11 +12,33 @@ from .models import Comment, News, Post, Tag
 
 MODELS = {"post": Post, "news": News}
 
+PAGE_SIZE = 5
+# Поля, по которым ищем, на каждом языке сайта: title_uz, title_ru, ..., excerpt_en
+SEARCH_FIELDS = ("title", "excerpt")
+
 
 # --------------------------------------------------------------------------- #
 #  Listings
 # --------------------------------------------------------------------------- #
+def search_filter(query):
+    """Q-условие поиска по заголовку и краткому описанию на всех языках сайта
+
+    Пример: "django" -> Q(title_uz__icontains="django") | Q(title_ru__icontains="django") | ...
+    (title и excerpt на uz, ru, en — 6 условий через ИЛИ)
+    """
+    condition = Q()
+    for field_name in SEARCH_FIELDS:
+        for language in settings.MODELTRANSLATION_LANGUAGES:
+            lookup = f"{field_name}_{language}__icontains"
+            condition |= Q(**{lookup: query})
+    return condition
+
+
 def _render_list(request, model, kind):
+    """Список опубликованных записей: сначала новые, поиск, фильтр по тегу, по 5 на страницу
+
+    Пример: GET /posts/?q=django&tag=python&page=2 -> 2-я страница постов с «django» и тегом python
+    """
     qs = (
         model.objects.filter(is_published=True)
         .prefetch_related("tags")
@@ -24,22 +47,32 @@ def _render_list(request, model, kind):
 
     query = request.GET.get("q", "").strip()
     if query:
-        qs = qs.filter(title__icontains=query)
+        qs = qs.filter(search_filter(query))
 
     tag_slug = request.GET.get("tag", "").strip()
     active_tag = Tag.objects.filter(slug=tag_slug).first() if tag_slug else None
     if active_tag:
         qs = qs.filter(tags=active_tag)
 
-    page = Paginator(qs, 9).get_page(request.GET.get("page"))
+    paginator = Paginator(qs, PAGE_SIZE)
+    page = paginator.get_page(request.GET.get("page"))
+    # Номера страниц вида [1, «…», 7, 8, 9, «…», 13]: первая, последняя и соседи текущей
+    page_numbers = list(paginator.get_elided_page_range(page.number, on_each_side=1, on_ends=1))
+
+    # Результаты поиска не индексируем: у каждого запроса своя страница, для поисковиков это дубли
+    meta_robots = ""
+    if query:
+        meta_robots = "noindex, follow"
 
     context = {
         "kind": kind,
         "page_obj": page,
+        "page_numbers": page_numbers,
         "entries": page.object_list,
         "query": query,
         "active_tag": active_tag,
         "all_tags": Tag.objects.all(),
+        "meta_robots": meta_robots,
         "meta_title": (
             _("Posts — Ulugbek Umaraliyev") if kind == "post" else _("News — Ulugbek Umaraliyev")
         ),

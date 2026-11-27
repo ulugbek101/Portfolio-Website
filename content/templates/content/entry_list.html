@@ -12,18 +12,19 @@
     <h1 class="font-serif text-4xl font-semibold tracking-tight">
       {% if kind == 'news' %}{% trans "Latest news" %}{% else %}{% trans "Writing & posts" %}{% endif %}
     </h1>
-    <form method="get" class="relative w-full max-w-xs">
+    <form method="get" role="search" class="relative w-full max-w-xs">
       <svg class="ic pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-ink3"><use href="#i-search"/></svg>
-      <input type="search" name="q" value="{{ query }}" placeholder="{% trans 'Search by title…' %}"
-             class="field pl-9" />
+      <input type="search" name="q" value="{{ query }}" placeholder="{% trans 'Search…' %}"
+             aria-label="{% trans 'Search…' %}" class="field pl-9" />
+      {% if active_tag %}<input type="hidden" name="tag" value="{{ active_tag.slug }}" />{% endif %}
     </form>
   </div>
 
   {% if all_tags %}
   <div class="mb-8 flex flex-wrap gap-2">
-    <a href="?" class="rounded-full border px-3 py-1 font-mono text-xs {% if not active_tag %}border-accent bg-accentSoft text-accentInk{% else %}border-line2 text-ink3 hover:border-ink{% endif %}">{% trans "All" %}</a>
+    <a href="{% querystring tag=None page=None %}" class="rounded-full border px-3 py-1 font-mono text-xs {% if not active_tag %}border-accent bg-accentSoft text-accentInk{% else %}border-line2 text-ink3 hover:border-ink{% endif %}">{% trans "All" %}</a>
     {% for tag in all_tags %}
-    <a href="?tag={{ tag.slug }}" class="rounded-full border px-3 py-1 font-mono text-xs {% if active_tag.pk == tag.pk %}border-accent bg-accentSoft text-accentInk{% else %}border-line2 text-ink3 hover:border-ink{% endif %}">{{ tag.name }}</a>
+    <a href="{% querystring tag=tag.slug page=None %}" class="rounded-full border px-3 py-1 font-mono text-xs {% if active_tag.pk == tag.pk %}border-accent bg-accentSoft text-accentInk{% else %}border-line2 text-ink3 hover:border-ink{% endif %}">{{ tag.name }}</a>
     {% endfor %}
   </div>
   {% endif %}
@@ -36,13 +37,28 @@
   </div>
 
   {% if page_obj.has_other_pages %}
-  <nav class="mt-12 flex items-center justify-center gap-2 font-mono text-sm">
+  <!-- Пагинация вида < 1 … 7 [8] 9 … 13 >, ссылки сохраняют поиск и тег через querystring -->
+  <nav aria-label="{% trans 'Pagination' %}" class="mt-12 flex flex-wrap items-center justify-center gap-2 font-mono text-sm">
     {% if page_obj.has_previous %}
-    <a href="?page={{ page_obj.previous_page_number }}{% if query %}&q={{ query }}{% endif %}{% if active_tag %}&tag={{ active_tag.slug }}{% endif %}" class="rounded-lg border border-line2 px-3 py-1.5 hover:border-ink">←</a>
+    <a href="{% querystring page=page_obj.previous_page_number %}" rel="prev" aria-label="{% trans 'Previous page' %}" class="rounded-lg border border-line2 px-3 py-1.5 hover:border-ink">&lt;</a>
+    {% else %}
+    <span aria-hidden="true" class="rounded-lg border border-line px-3 py-1.5 text-ink3">&lt;</span>
     {% endif %}
-    <span class="px-2 text-ink3">{{ page_obj.number }} / {{ page_obj.paginator.num_pages }}</span>
+
+    {% for number in page_numbers %}
+      {% if number == page_obj.number %}
+      <span aria-current="page" class="rounded-lg border border-accent bg-accentSoft px-3 py-1.5 text-accentInk">{{ number }}</span>
+      {% elif number == page_obj.paginator.ELLIPSIS %}
+      <span class="px-2 text-ink3">{{ number }}</span>
+      {% else %}
+      <a href="{% querystring page=number %}" class="rounded-lg border border-line2 px-3 py-1.5 hover:border-ink">{{ number }}</a>
+      {% endif %}
+    {% endfor %}
+
     {% if page_obj.has_next %}
-    <a href="?page={{ page_obj.next_page_number }}{% if query %}&q={{ query }}{% endif %}{% if active_tag %}&tag={{ active_tag.slug }}{% endif %}" class="rounded-lg border border-line2 px-3 py-1.5 hover:border-ink">→</a>
+    <a href="{% querystring page=page_obj.next_page_number %}" rel="next" aria-label="{% trans 'Next page' %}" class="rounded-lg border border-line2 px-3 py-1.5 hover:border-ink">&gt;</a>
+    {% else %}
+    <span aria-hidden="true" class="rounded-lg border border-line px-3 py-1.5 text-ink3">&gt;</span>
     {% endif %}
   </nav>
   {% endif %}

@@ -1041,8 +1041,21 @@ msgid "Writing & posts"
 msgstr "Yozuvlar va maqolalar"
 
 #: content/templates/content/entry_list.html:17
-msgid "Search by title…"
-msgstr "Sarlavha bo'yicha qidirish…"
+#: content/templates/content/entry_list.html:18
+msgid "Search…"
+msgstr "Qidirish…"
+
+#: content/templates/content/entry_list.html:41
+msgid "Pagination"
+msgstr "Sahifalar"
+
+#: content/templates/content/entry_list.html:43
+msgid "Previous page"
+msgstr "Oldingi sahifa"
+
+#: content/templates/content/entry_list.html:59
+msgid "Next page"
+msgstr "Keyingi sahifa"
 
 #: content/templates/content/entry_list.html:24
 msgid "All"
